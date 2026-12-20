@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Reset Notice</title>
+</head>
+<body>
+    <div id="PasswordResetNoticeConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="PasswordResetNoticeForm">
+                    <div class="verticalSection">
+                        <h2 class="sectionTitle">Password Reset Notice</h2>
+                        <p>
+                            This is what people see after they use Forgot Password. The plugin only changes the message.
+                            jfa-go sends the reset, so its password resets must be turned on and working.
+                        </p>
+                    </div>
+
+                    <div class="selectContainer">
+                        <select is="emby-select" id="Method" label="What jfa-go sends">
+                            <option value="Link">A link</option>
+                            <option value="Pin">A PIN</option>
+                        </select>
+                        <div class="fieldDescription">
+                            Choose A link if "Use reset link instead of PIN" is on in jfa-go. People then go back to the
+                            sign-in page after the message. With A PIN, they go to the page where they enter it.
+                        </div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <input is="emby-input" type="text" id="Title" label="Heading" required />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="Message" style="display: block;">Message</label>
+                        <textarea id="Message" class="emby-input" rows="7" required style="display: block; resize: vertical;"></textarea>
+                        <div class="fieldDescription">
+                            Don't promise that a message was sent. Jellyfin gives the same answer when a username doesn't
+                            exist, so that strangers can't find out which ones do.
+                        </div>
+                    </div>
+
+                    <button is="emby-button" type="submit" class="raised button-submit block">
+                        <span>Save</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (() => {
+                const pluginId = 'ee77f45f-7d4a-496c-9b6f-22cb1730cc08';
+                const page = document.querySelector('#PasswordResetNoticeConfigPage');
+                // Plain strings only: Jellyfin treats template placeholders on this page as its own translation keys.
+                const field = id => page.querySelector('#' + id);
+
+                // Switching between a link and a PIN swaps the message too, unless it has been rewritten.
+                const suggested = {
+                    Link: 'If that username has an account here, we\'ve sent a link to reset your password. It works for 30 minutes.\n\n'
+                        + 'Nothing after a few minutes? Check your spam folder, and make sure you entered your username, not your email address.',
+                    Pin: 'If that username has an account here, we\'ve sent a PIN to reset your password. Enter it on the next page within 30 minutes.\n\n'
+                        + 'Nothing after a few minutes? Check your spam folder, and make sure you entered your username, not your email address.'
+                };
+
+                page.addEventListener('pageshow', () => {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(config => {
+                        field('Method').value = config.Method;
+                        field('Title').value = config.Title;
+                        field('Message').value = config.Message;
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                field('Method').addEventListener('change', event => {
+                    if (Object.values(suggested).includes(field('Message').value)) {
+                        field('Message').value = suggested[event.target.value];
+                    }
+                });
+
+                field('PasswordResetNoticeForm').addEventListener('submit', event => {
+                    event.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(config => {
+                        config.Method = field('Method').value;
+                        config.Title = field('Title').value;
+                        config.Message = field('Message').value;
+                        return ApiClient.updatePluginConfiguration(pluginId, config);
+                    }).then(Dashboard.processPluginConfigurationUpdateResult);
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

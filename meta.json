@@ -1,0 +1,12 @@
+{
+  "category": "General",
+  "guid": "ee77f45f-7d4a-496c-9b6f-22cb1730cc08",
+  "name": "Password Reset Notice",
+  "description": "Replaces the message Jellyfin shows after \"Forgot Password\", which points to a file on the server, with one that tells people to check their email. Requires jfa-go, which sends the reset.",
+  "overview": "Tells people to check their email after \"Forgot Password\". Requires jfa-go.",
+  "owner": "",
+  "targetAbi": "@ABI@",
+  "version": "@VERSION@",
+  "changelog": "First release.",
+  "timestamp": "@TIME@"
+}
