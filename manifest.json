@@ -1,0 +1,28 @@
+[
+  {
+    "guid": "ee77f45f-7d4a-496c-9b6f-22cb1730cc08",
+    "name": "Password Reset Notice",
+    "overview": "Tells people to check their email after \"Forgot Password\". Requires jfa-go.",
+    "description": "Replaces the message Jellyfin shows after \"Forgot Password\", which points to a file on the server, with one that tells people to check their email. Requires jfa-go, which sends the reset.",
+    "owner": "phife-dawg",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.0.12",
+        "changelog": "First release.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/phife-dawg/jellyfin-plugin-password-reset-notice/releases/download/v1.0.0/password-reset-notice_1.0.0.12.zip",
+        "checksum": "2010f1d17044dfa994c8de810898ab5b",
+        "timestamp": "2026-12-20T02:20:15Z"
+      },
+      {
+        "version": "1.0.0.11",
+        "changelog": "First release.",
+        "targetAbi": "10.11.0.0",
+        "sourceUrl": "https://github.com/phife-dawg/jellyfin-plugin-password-reset-notice/releases/download/v1.0.0/password-reset-notice_1.0.0.11.zip",
+        "checksum": "bf6c0180b78754243c93ef2e424ed685",
+        "timestamp": "2026-12-20T02:20:15Z"
+      }
+    ]
+  }
+]

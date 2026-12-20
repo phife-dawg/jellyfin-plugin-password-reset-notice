@@ -18,24 +18,40 @@ without jfa-go's password resets turned on and working, nobody gets an email.
 
 ## Install
 
-1. Download the zip for your Jellyfin version: the one ending in `.11` is for 10.11, and the one ending in `.12` is for 12.
+### From Jellyfin
+
+Jellyfin then keeps the plugin up to date by itself.
+
+1. Open **Dashboard > Plugins**, go to the list of repositories, and add this address:
+   `https://raw.githubusercontent.com/phife-dawg/jellyfin-plugin-password-reset-notice/main/manifest.json`
+2. Install **Password Reset Notice** from the plugin catalog, and restart Jellyfin.
+3. Choose [what jfa-go sends](#settings), and refresh any open Jellyfin tabs.
+
+### By hand
+
+1. Download the zip for your Jellyfin version from [Releases](../../releases): the one ending in `.11` is for 10.11, and
+   the one ending in `.12` is for 12.
 2. Create a folder named `PasswordResetNotice` in Jellyfin's `plugins` folder, and unzip the file into it. With the
    official Docker image, that folder is `/config/plugins/PasswordResetNotice/`.
-3. Make sure that the user Jellyfin runs as owns the folder and the files in it, as with your other plugins. Jellyfin
-   writes to `meta.json`, and Jellyfin 12 may not start if it can't.
-4. Restart Jellyfin, then refresh any open Jellyfin tabs.
-5. Open **Dashboard > Plugins > Password Reset Notice** and choose whether jfa-go sends **a link** or **a PIN**. The
-   plugin starts with a link, but jfa-go sends a PIN unless "Use reset link instead of PIN" is on there. If the two don't
-   match, people either never see the page for entering their PIN, or are asked for one that they didn't get.
+3. Give the folder and its files the same owner as the `plugins` folder itself. **Jellyfin must be able to write to them,
+   or it may not start.** That is true for any plugin.
+4. Restart Jellyfin.
+5. Choose [what jfa-go sends](#settings), and refresh any open Jellyfin tabs.
 
 If you move from Jellyfin 10.11 to 12, replace the files with the ones for 12.
 
 ## Settings
 
+Open **Dashboard > Plugins > Password Reset Notice**.
+
 | Setting | What it does |
 | --- | --- |
-| What jfa-go sends | **A link** returns people to the sign-in page after the message. **A PIN** takes them to the page for entering it. It must match "Use reset link instead of PIN" in jfa-go. |
+| What jfa-go sends | **A link** returns people to the sign-in page after the message. **A PIN** takes them to the page for entering it. |
 | Heading, Message | The text people see. Change it if jfa-go reaches your users some other way, such as Discord. |
+
+**Check the first one before you rely on the plugin.** It starts with a link, but jfa-go sends a PIN unless "Use reset
+link instead of PIN" is on there. If the two don't match, people either never see the page for entering their PIN, or are
+asked for one that they didn't get.
 
 The message starts with "If that username has an account here" on purpose. Jellyfin gives the same answer for a username
 that doesn't exist, so that strangers can't find out which ones do.
