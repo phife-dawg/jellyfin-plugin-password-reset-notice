@@ -3,22 +3,30 @@
  * Jellyfin would, and shows the administrator's message instead of the path of a file on the server.
  *
  * Whenever something isn't as expected, the form is left to Jellyfin.
+ *
+ * This file is sent as it is, and Jellyfin's web client also runs in the browsers of older TVs, so it's kept to ES5.
  */
-(() => {
+(function () {
     'use strict';
 
-    const settings = /*SETTINGS*/{};
-    const FORM = '.forgotPasswordForm';
+    var settings = /*SETTINGS*/{};
+    var FORM = '.forgotPasswordForm';
 
-    let leaveToJellyfin = false;
+    var leaveToJellyfin = false;
 
-    const escapeHtml = text => text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function (c) {
+            return '&#' + c.charCodeAt(0) + ';';
+        });
+    }
 
     function showMessage() {
         window.Dashboard.alert({
             title: settings.title,
             message: escapeHtml(settings.message).replace(/\r?\n/g, '<br/>'),
-            callback: () => window.Dashboard.navigate(settings.nextPage)
+            callback: function () {
+                window.Dashboard.navigate(settings.nextPage);
+            }
         });
     }
 
@@ -32,43 +40,46 @@
     }
 
     // A web address means that this person's resets are handled by another provider, not by a file that jfa-go reads.
-    const isFileReset = result => result?.Action === 'PinCode' && !/^https?:/i.test(result.PinFile || '');
+    function isFileReset(result) {
+        return !!result && result.Action === 'PinCode' && !/^https?:/i.test(result.PinFile || '');
+    }
 
-    async function requestReset(form, username) {
-        const button = form.querySelector('[type="submit"]');
-        if (button) {
-            button.disabled = true;
+    function requestReset(form, username) {
+        var button = form.querySelector('[type="submit"]');
+
+        function setBusy(busy) {
+            if (button) {
+                button.disabled = busy;
+            }
         }
 
-        try {
-            const result = await window.ApiClient.ajax({
-                type: 'POST',
-                url: window.ApiClient.getUrl('Users/ForgotPassword'),
-                data: JSON.stringify({ EnteredUsername: username }),
-                contentType: 'application/json',
-                dataType: 'json'
-            });
-
+        setBusy(true);
+        window.ApiClient.ajax({
+            type: 'POST',
+            url: window.ApiClient.getUrl('Users/ForgotPassword'),
+            data: JSON.stringify({ EnteredUsername: username }),
+            contentType: 'application/json',
+            dataType: 'json'
+        }).then(function (result) {
+            setBusy(false);
             if (isFileReset(result)) {
                 showMessage();
-                return;
+            } else {
+                submitToJellyfin(form);
             }
-        } catch (err) {
+        }, function (err) {
             console.error('[Password Reset Notice] The request failed, leaving it to Jellyfin.', err);
-        } finally {
-            if (button) {
-                button.disabled = false;
-            }
-        }
-
-        submitToJellyfin(form);
+            setBusy(false);
+            submitToJellyfin(form);
+        });
     }
 
     // Listening on the way down to the form means this runs before Jellyfin's own handler.
-    document.addEventListener('submit', event => {
-        const form = event.target;
-        const input = form.matches?.(FORM) && form.querySelector('input');
-        if (leaveToJellyfin || !input || !window.ApiClient?.ajax || !window.Dashboard?.alert) {
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        var input = form.matches && form.matches(FORM) && form.querySelector('input');
+        if (leaveToJellyfin || !input
+            || !window.ApiClient || !window.ApiClient.ajax || !window.Dashboard || !window.Dashboard.alert) {
             return;
         }
 
@@ -81,8 +92,8 @@
     }, true);
 
     // Keep phones from capitalizing or "correcting" the username.
-    document.addEventListener('viewshow', event => {
-        const input = event.target.querySelector?.(`${FORM} input`);
+    document.addEventListener('viewshow', function (event) {
+        var input = event.target.querySelector && event.target.querySelector(FORM + ' input');
         if (input) {
             input.setAttribute('autocapitalize', 'none');
             input.setAttribute('autocorrect', 'off');

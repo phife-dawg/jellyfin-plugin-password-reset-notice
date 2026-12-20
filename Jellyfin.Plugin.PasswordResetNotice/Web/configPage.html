@@ -62,6 +62,12 @@
                         + 'Nothing after a few minutes? Check your spam folder, and make sure you entered your username, not your email address.'
                 };
 
+                const showError = (message, err) => {
+                    console.error('[Password Reset Notice]', err);
+                    Dashboard.hideLoadingMsg();
+                    Dashboard.alert({ title: 'Password Reset Notice', message: message });
+                };
+
                 page.addEventListener('pageshow', () => {
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(pluginId).then(config => {
@@ -69,7 +75,7 @@
                         field('Title').value = config.Title;
                         field('Message').value = config.Message;
                         Dashboard.hideLoadingMsg();
-                    });
+                    }).catch(err => showError('The settings couldn\'t be loaded. Reload the page to try again.', err));
                 });
 
                 field('Method').addEventListener('change', event => {
@@ -86,7 +92,8 @@
                         config.Title = field('Title').value;
                         config.Message = field('Message').value;
                         return ApiClient.updatePluginConfiguration(pluginId, config);
-                    }).then(Dashboard.processPluginConfigurationUpdateResult);
+                    }).then(Dashboard.processPluginConfigurationUpdateResult)
+                        .catch(err => showError('The settings couldn\'t be saved.', err));
                 });
             })();
         </script>
